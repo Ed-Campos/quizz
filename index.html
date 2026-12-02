@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Show do Milhão</title>
+<style>
+:root{--bg1:#0a0f3c;--bg2:#1a0b4d;--gold:#ffc83d;--card:rgba(255,255,255,.08);--txt:#fff;--ok:#1fb86a;--bad:#e5384f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:radial-gradient(circle at 20% 0%,#2a1a7a,var(--bg1) 50%,var(--bg2)) fixed;background-color:#0a0f3c;overflow-x:hidden}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:20px;animation:fade .5s}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(2rem,7vw,3.6rem);text-align:center;margin:30px 0 6px;color:var(--gold);text-shadow:0 0 25px rgba(255,200,61,.55);animation:glow 2.5s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 45px rgba(255,200,61,.95)}}
+.sub{text-align:center;opacity:.8;margin-bottom:26px}
+.box{background:var(--card);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:22px;backdrop-filter:blur(6px)}
+.start{max-width:460px;margin:0 auto;text-align:center}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:1.1rem;text-align:center;margin:14px 0;outline:none}
+input:focus{border-color:var(--gold)}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:13px 22px;font-size:1rem;font-weight:700;color:#1b1330;background:linear-gradient(#ffd75e,#f0a500);transition:transform .15s,box-shadow .15s,opacity .3s}
+.btn:hover:not(:disabled){transform:translateY(-2px) scale(1.03);box-shadow:0 6px 18px rgba(255,200,61,.45)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.rules{font-size:.85rem;opacity:.8;margin-top:16px;text-align:left;line-height:1.5}
+.game{display:grid;grid-template-columns:1fr 210px;gap:18px}
+@media(max-width:760px){.game{grid-template-columns:1fr}.ladder{order:-1;display:flex!important;flex-direction:row;overflow-x:auto;gap:6px}.ladder li{min-width:78px;text-align:center}}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:600;flex-wrap:wrap;gap:6px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.info div{background:rgba(0,0,0,.35);border-radius:12px;padding:8px;text-align:center;font-size:.75rem;opacity:.95}
+.info b{display:block;font-size:1.05rem;margin-top:3px;transition:transform .3s}
+.info .w b{color:var(--ok)}.info .n b{color:var(--gold)}.info .l b{color:#ff7a8a}
+.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.3)}}
+.q{font-size:clamp(1.1rem,3.2vw,1.5rem);font-weight:600;text-align:center;padding:20px 14px;margin-bottom:14px;background:linear-gradient(135deg,#1d2a8f,#3b1b8f);border:2px solid var(--gold);border-radius:16px;min-height:96px;display:flex;align-items:center;justify-content:center}
+.q.in{animation:slide .5s}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;overflow:hidden;cursor:pointer;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(10,20,90,.7);color:#fff;font-size:1rem;transition:all .25s;animation:slide .5s backwards}
+.opt:nth-child(2){animation-delay:.08s}.opt:nth-child(3){animation-delay:.16s}.opt:nth-child(4){animation-delay:.24s}
+.opt:hover:not(:disabled){border-color:var(--gold);transform:scale(1.02)}
+.opt b{color:var(--gold);margin-right:8px}
+.opt.sel{background:#c77d00;border-color:var(--gold)}
+.opt.ok{background:var(--ok);border-color:#8dffc3;animation:flash .5s 3}
+.opt.bad{background:var(--bad);border-color:#ff9aa8;animation:shake .5s}
+.opt.gone{opacity:0;transform:scale(.8);pointer-events:none}
+.opt .bar{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0;transition:width .9s}
+.opt .pc{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--gold)}
+@keyframes flash{50%{box-shadow:0 0 30px #5dffa4;transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.cfm{display:none;margin-top:14px;padding:14px;border-radius:14px;background:rgba(255,200,61,.14);border:2px solid var(--gold);text-align:center}
+.cfm.on{display:block;animation:slide .35s}
+.cfm p{margin:0 0 10px;font-weight:600}
+.cfm .btn{margin:0 5px}
+.cfm .no{background:linear-gradient(#ff8a98,#e5384f);color:#fff}
+.helps{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.helps .btn{flex:1;min-width:110px;font-size:.85rem;padding:11px 8px}
+.helps .stop{background:linear-gradient(#ff8a98,#e5384f);color:#fff}
+.ladder{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column-reverse;gap:3px;background:rgba(0,0,0,.35);border-radius:14px;align-self:start}
+.ladder li{padding:5px 10px;border-radius:8px;font-size:.82rem;display:flex;justify-content:space-between;gap:8px;transition:all .4s}
+.ladder li.cp{color:var(--gold);font-weight:700}
+.ladder li.done{background:rgba(31,184,106,.3)}
+.ladder li.cur{background:var(--gold);color:#1b1330;font-weight:800;transform:scale(1.06);box-shadow:0 0 14px var(--gold)}
+.end{text-align:center;max-width:520px;margin:40px auto}
+.end h2{font-size:2rem;margin:0 0 8px;color:var(--gold)}
+.big{font-size:2.6rem;font-weight:800;color:var(--gold);margin:12px 0;animation:pop 1s}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:9;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#ffd,transparent),radial-gradient(2px 2px at 150px 140px,#fff,transparent);background-size:180px 180px;opacity:.5;animation:tw 4s infinite alternate}
+@keyframes tw{to{opacity:.15;transform:translateY(-18px)}}
+.bg i{position:fixed;top:-25vmax;width:26vmax;height:130vmax;z-index:-1;background:linear-gradient(rgba(255,215,94,.25),transparent 70%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;filter:blur(6px);pointer-events:none;animation:sw 7s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:5%;--a:-20deg;--b:12deg}.bg i:nth-child(2){left:40%;--a:14deg;--b:-14deg;animation-duration:9s}.bg i:nth-child(3){right:5%;--a:20deg;--b:-10deg;animation-duration:8s}
+@keyframes sw{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.coin{font-size:4rem;text-align:center;margin-top:18px;animation:spin 3.5s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,200,61,.7))}
+@keyframes spin{0%,100%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(360deg) translateY(-10px)}}
+h1{margin-top:4px;background:linear-gradient(90deg,#ffc83d,#fff6c8,#ffc83d);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,200,61,.55));animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% center}}
+.start{animation:fade .5s,pulseb 3s ease-in-out infinite alternate}
+@keyframes pulseb{from{box-shadow:0 0 20px rgba(255,200,61,.25)}to{box-shadow:0 0 50px rgba(123,92,255,.6)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover:not(:disabled)::after{left:130%}
+.btn:active:not(:disabled){transform:scale(.95)}
+#bSkip{background:linear-gradient(#6fb1ff,#2f6fe0);color:#fff}
+#bHelp{background:linear-gradient(#b48cff,#6b3fe0);color:#fff}
+#bElim{background:linear-gradient(#4fe0c0,#12a58a);color:#06241e}
+.info div{border:1px solid rgba(255,255,255,.12);background:linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.4));box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.info b{font-size:1.25rem}
+.q{position:relative;overflow:hidden;border-radius:22px;box-shadow:0 0 30px rgba(255,200,61,.3),inset 0 0 30px rgba(255,200,61,.15)}
+.q::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:sh 4.5s infinite}
+@keyframes sh{0%{left:-60%}35%,100%{left:140%}}
+.opt{display:flex;align-items:center;gap:12px;border-radius:40px;padding:11px 18px 11px 12px;background:linear-gradient(90deg,rgba(30,50,170,.9),rgba(70,25,150,.85));border-color:rgba(255,200,61,.5)}
+.opt b{flex:none;width:32px;height:32px;margin:0;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1b1330;transition:transform .3s}
+.opt:hover:not(:disabled){transform:translateY(-3px) scale(1.02);box-shadow:0 8px 22px rgba(255,200,61,.3)}
+.opt:hover:not(:disabled) b{transform:rotate(360deg)}
+.opt.sel{background:linear-gradient(90deg,#e69500,#ffb52e);color:#1b1330;animation:selp .7s infinite alternate}
+.opt.sel b{background:#1b1330;color:var(--gold)}
+@keyframes selp{to{box-shadow:0 0 28px var(--gold)}}
+.ladder{border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.ladder li.cur{animation:curp 1.4s infinite}
+@keyframes curp{50%{box-shadow:0 0 28px var(--gold)}}
+.ladder li.done{border-left:3px solid var(--ok)}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-30px) scale(.7);padding:14px 28px;border-radius:50px;font-weight:800;font-size:1.2rem;opacity:0;z-index:20;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:all .45s cubic-bezier(.2,1.6,.4,1)}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#toast.ok{background:var(--ok)}#toast.bad{background:var(--bad)}
+.end h2{animation:pop 1s}
+@media(prefers-reduced-motion:reduce){*,.bg i{animation:none!important;transition:none!important}}
+.lw{position:relative;align-self:start}
+.ladder li.cur{transform:none}
+.prize{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;overflow:hidden;background:radial-gradient(circle,rgba(60,40,140,.97),rgba(10,15,60,.98));border:2px solid var(--gold);opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .35s,transform .35s}
+.prize.on{opacity:1;transform:none}
+.prize small{letter-spacing:3px;font-weight:700;color:#8dffc3}
+.pv{font-size:1.5rem;font-weight:800;white-space:nowrap;color:var(--gold);text-shadow:0 0 20px var(--gold);animation:pv .6s ease-in-out infinite alternate}
+@keyframes pv{from{transform:scale(1)}to{transform:scale(1.22);text-shadow:0 0 36px #fff}}
+.cn{position:absolute;top:-40px;animation:coin 1.4s linear infinite}
+@keyframes coin{to{top:105%;transform:rotateY(720deg)}}
+@media(max-width:760px){.lw{order:-1}.ladder{flex-direction:row;overflow-x:auto;min-height:110px;align-items:center}.ladder li{min-width:90px;flex-direction:column;align-items:center;text-align:center}.pv{font-size:2.2rem}}
+button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(hover:none){.opt:hover:not(:disabled),.btn:hover:not(:disabled){transform:none;box-shadow:none}.opt:hover:not(:disabled) b{transform:none}}
+@media(max-width:760px){
+.ladder{min-height:0;padding:6px;gap:5px;align-items:stretch}
+.ladder li{min-width:76px;padding:5px 6px;font-size:.72rem;gap:0}
+.ladder li.cur{box-shadow:0 0 12px var(--gold)}
+.prize{position:fixed;inset:auto;left:50%;top:40%;width:min(88vw,340px);height:210px;margin:-105px 0 0 calc(min(88vw,340px)/-2);box-shadow:0 12px 50px rgba(0,0,0,.7)}
+.pv{font-size:2.3rem}
+}
+@media(max-width:600px){
+.screen{padding:10px}
+.coin{font-size:3rem;margin-top:8px}
+h1{font-size:clamp(1.7rem,9vw,2.4rem);margin-bottom:2px}
+.sub{font-size:.9rem;margin-bottom:14px}
+.box{padding:16px;border-radius:16px}
+.rules{font-size:.78rem}
+.game{gap:10px}
+.top{font-size:.85rem;margin-bottom:8px}
+.info{gap:6px;margin-bottom:10px}
+.info div{padding:6px 3px;font-size:.62rem}
+.info b{font-size:.95rem}
+.q{padding:14px 12px;min-height:84px;font-size:1.05rem;border-radius:16px;margin-bottom:10px}
+.opts{gap:8px}
+.opt{padding:9px 46px 9px 9px;font-size:.95rem;min-height:48px}
+.opt b{width:28px;height:28px;font-size:.85rem}
+.opt .pc{right:10px}
+.helps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.helps .btn{min-width:0;font-size:.82rem;padding:13px 4px}
+.cfm{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:15;margin:0;background:#1d1560;box-shadow:0 10px 40px rgba(0,0,0,.7);flex-wrap:wrap;gap:8px}
+.cfm.on{display:flex}
+.cfm p{flex:0 0 100%;margin:0;font-size:.92rem}
+.cfm .btn{flex:1;margin:0;padding:13px 6px;font-size:.9rem}
+#toast{top:11%;max-width:92vw;padding:11px 18px;font-size:1rem}
+.end{margin:16px auto}
+.end h2{font-size:1.6rem}
+.big{font-size:2.1rem}
+}
+.info{gap:10px}
+.info div{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 9px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,var(--c1),rgba(8,10,50,.85));font-size:inherit}
+.info .w{--c1:rgba(31,184,106,.45);--ac:#5dffa4}
+.info .n{--c1:rgba(255,200,61,.4);--ac:#ffc83d;animation:nglow 2s ease-in-out infinite alternate}
+.info .l{--c1:rgba(229,56,79,.4);--ac:#ff8a98}
+@keyframes nglow{to{box-shadow:0 0 22px rgba(255,200,61,.5)}}
+.info div::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac)}
+.info i{font-style:normal;font-size:1.3rem;line-height:1}
+.info span{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.9}
+.info .w b,.info .n b,.info .l b{margin-top:2px;font-size:1.25rem;color:var(--ac);text-shadow:0 0 14px var(--ac)}
+.helps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.helps .btn{overflow:visible;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:12px 4px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.4);box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+.helps .btn::after{display:none}
+.helps .btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 0 rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.4)}
+.helps .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.helps .btn:disabled{filter:grayscale(.85) brightness(.8)}
+.ic{font-size:1.6rem;line-height:1;transition:transform .3s}
+.helps .btn:hover:not(:disabled) .ic{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-15deg) scale(1.2)}75%{transform:rotate(15deg) scale(1.2)}}
+.lb{font-size:.8rem;font-weight:800;letter-spacing:.3px}
+.ct{position:absolute;top:-9px;right:-7px;min-width:25px;height:25px;padding:0 5px;border-radius:13px;background:#fff;color:#1b1330;font-size:.82rem;font-weight:800;display:grid;place-items:center;border:2px solid #1b1330;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.helps .btn:disabled .ct{background:#9a9ab0}
+.helps .stop.conf{animation:stp .5s infinite alternate}
+@keyframes stp{to{box-shadow:0 0 24px #ff4d63,0 4px 0 rgba(0,0,0,.4)}}
+@media(max-width:600px){
+.info{gap:6px}
+.info div{padding:8px 2px 7px}
+.info i{font-size:1.05rem}
+.info span{font-size:.58rem;letter-spacing:.4px}
+.info .w b,.info .n b,.info .l b{font-size:.92rem}
+.helps{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.helps .btn{padding:10px 2px 8px;font-size:inherit}
+.ic{font-size:1.4rem}
+.lb{font-size:.66rem}
+.ct{min-width:22px;height:22px;font-size:.75rem;top:-8px;right:-4px}
+}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div id="toast"></div>
+<div id="s0" class="screen on">
+  <div class="coin">💰</div><h1>SHOW DO MILHÃO</h1>
+  <p class="sub">Responda, avance e chegue a R$ 1.000.000!</p>
+  <div class="box start">
+    <label for="nome">Qual é o seu nome, participante?</label>
+    <input id="nome" maxlength="20" placeholder="Digite seu nome" autocomplete="off">
+    <button class="btn" id="go">Começar o jogo ▶</button>
+    <div class="rules">⏭️ 3 pulos &nbsp; 🎓 3 ajudas dos universitários &nbsp; ✂️ 3 eliminações de 2 respostas erradas<br>🛡️ Patamares seguros: R$ 5.000, R$ 50.000 e R$ 500.000. Errar leva você de volta ao último patamar. Você pode parar a qualquer momento e ficar com o que ganhou.</div>
+  </div>
+</div>
+
+<div id="s1" class="screen">
+  <div class="game">
+    <div>
+      <div class="top"><span id="who"></span><span id="qn"></span></div>
+      <div class="info">
+        <div class="w"><i>🏆</i><span>Já ganhou</span><b id="iw"></b></div>
+        <div class="n"><i>🚀</i><span>Se acertar</span><b id="in"></b></div>
+        <div class="l"><i>🛡️</i><span>Se errar</span><b id="il"></b></div>
+      </div>
+      <div class="q" id="q"></div>
+      <div class="opts" id="opts"></div>
+      <div class="cfm" id="cf"><p id="cfT"></p><button class="btn" id="cfY">✅ Sim, confirmar</button><button class="btn no" id="cfN">↩️ Não, trocar</button></div>
+      <div class="helps">
+        <button class="btn" id="bSkip"></button>
+        <button class="btn" id="bHelp"></button>
+        <button class="btn" id="bElim"></button>
+        <button class="btn stop" id="bStop">✋ Parar</button>
+      </div>
+    </div>
+    <div class="lw"><ul class="ladder" id="ladder"></ul><div class="prize" id="prize"></div></div>
+  </div>
+</div>
+
+<div id="s2" class="screen">
+  <div class="box end">
+    <h2 id="eT"></h2>
+    <p id="eM"></p>
+    <div class="big" id="eV"></div>
+    <button class="btn" id="again">Jogar novamente 🔄</button>
+  </div>
+</div>
+
+<script>
+const P=[1e3,2e3,3e3,4e3,5e3,1e4,2e4,3e4,4e4,5e4,1e5,2e5,3e5,4e5,5e5,1e6],CP=[4,9,14];
+const fmt=n=>'R$ '+n.toLocaleString('pt-BR');
+// [nível, pergunta, [correta, errada, errada, errada]]
+const Q=[
+[0,"Qual é a capital do Brasil?",["Brasília","Rio de Janeiro","São Paulo","Salvador"]],
+[0,"Quanto é 7 × 8?",["56","54","49","64"]],
+[0,"Qual planeta é o mais próximo do Sol?",["Mercúrio","Vênus","Marte","Terra"]],
+[0,"Quem pintou a Mona Lisa?",["Leonardo da Vinci","Michelangelo","Pablo Picasso","Van Gogh"]],
+[0,"Qual é o maior oceano do planeta?",["Pacífico","Atlântico","Índico","Ártico"]],
+[0,"Quantos estados tem o Brasil, sem contar o Distrito Federal?",["26","27","25","24"]],
+[0,"Qual destes animais é um mamífero?",["Baleia","Tubarão","Truta","Polvo"]],
+[0,"Qual é o Pokémon amarelo mais famoso?",["Pikachu","Charmander","Bulbasaur","Squirtle"]],
+[0,"Qual é a fórmula química da água?",["H2O","CO2","O2","NaCl"]],
+[0,"Qual rede social é famosa por vídeos curtos e tem uma nota musical como logotipo?",["TikTok","Facebook","LinkedIn","Pinterest"]],
+[0,"Qual é o satélite natural da Terra?",["Lua","Marte","Sol","Vênus"]],
+[0,"Qual cor se forma misturando azul e amarelo?",["Verde","Roxo","Laranja","Marrom"]],
+[1,"Quem escreveu o livro Dom Casmurro?",["Machado de Assis","José de Alencar","Clarice Lispector","Monteiro Lobato"]],
+[1,"Em que ano o Brasil declarou independência?",["1822","1889","1500","1808"]],
+[1,"Quanto é 12 ao quadrado?",["144","124","122","164"]],
+[1,"Qual gás as plantas absorvem na fotossíntese?",["Gás carbônico","Oxigênio","Nitrogênio","Hidrogênio"]],
+[1,"Em qual continente fica o Egito?",["África","Ásia","Europa","Oceania"]],
+[1,"Quem criou o Facebook?",["Mark Zuckerberg","Bill Gates","Jeff Bezos","Elon Musk"]],
+[1,"Qual monstro explosivo verde aparece no Minecraft?",["Creeper","Zumbi","Enderman","Esqueleto"]],
+[1,"Quem foi o primeiro presidente do Brasil?",["Deodoro da Fonseca","Getúlio Vargas","Dom Pedro II","Floriano Peixoto"]],
+[1,"Em The Legend of Zelda, qual é o nome do protagonista?",["Link","Zelda","Ganon","Epona"]],
+[1,"Qual empresa criou o ChatGPT?",["OpenAI","Google","Meta","Apple"]],
+[1,"Qual linguagem é usada para estilizar páginas da web?",["CSS","SQL","Python","Java"]],
+[1,"Quem escreveu O Senhor dos Anéis?",["J.R.R. Tolkien","C.S. Lewis","George R.R. Martin","J.K. Rowling"]],
+[2,"Qual é o símbolo químico do ouro?",["Au","Ag","Or","Go"]],
+[2,"Em que ano o ser humano pisou na Lua pela primeira vez?",["1969","1961","1972","1957"]],
+[2,"O que significa a sigla HTTP?",["Hypertext Transfer Protocol","High Text Transfer Program","Hyper Tool Transfer Protocol","Hypertext Transmission Process"]],
+[2,"Qual é a capital da Austrália?",["Camberra","Sydney","Melbourne","Perth"]],
+[2,"Qual evento terminou oficialmente em 1945?",["Segunda Guerra Mundial","Primeira Guerra Mundial","Guerra Fria","Guerra do Vietnã"]],
+[2,"Qual é a velocidade aproximada da luz no vácuo?",["300.000 km/s","150.000 km/s","30.000 km/s","3.000.000 km/s"]],
+[2,"Qual organela da célula é responsável por produzir energia (ATP)?",["Mitocôndria","Ribossomo","Lisossomo","Núcleo"]],
+[2,"Qual pseudônimo assina o artigo que criou o Bitcoin?",["Satoshi Nakamoto","Vitalik Buterin","Linus Torvalds","Alan Turing"]],
+[2,"Qual é a raiz quadrada de 225?",["15","25","14","16"]],
+[2,"Qual é o maior órgão do corpo humano?",["Pele","Fígado","Pulmão","Intestino"]],
+[2,"Quem criou o núcleo do sistema operacional Linux?",["Linus Torvalds","Bill Gates","Steve Jobs","Dennis Ritchie"]],
+[2,"Qual é o menor país do mundo em área?",["Vaticano","Mônaco","San Marino","Malta"]]
+];
+const $=id=>document.getElementById(id);
+let s;
+const show=n=>[0,1,2].forEach(i=>$('s'+i).classList.toggle('on',i===n));
+const lvl=i=>i<5?0:i<10?1:2;
+const won=()=>s.i>0?P[s.i-1]:0;
+const safe=()=>{let v=0;CP.forEach(c=>{if(s.i>c)v=P[c]});return v};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function start(){
+  const n=$('nome').value.trim();
+  if(!n){$('nome').focus();return}
+  s={n,i:0,sk:3,hp:3,el:3,used:new Set,cur:null,lock:false,stop:false,hUsed:false,eUsed:false};
+  show(1);next();
+}
+function next(){
+  let pool=Q.map((q,k)=>[q,k]).filter(([q,k])=>q[0]===lvl(s.i)&&!s.used.has(k));
+  if(!pool.length){s.used.clear();pool=Q.map((q,k)=>[q,k]).filter(([q])=>q[0]===lvl(s.i))}
+  const [q,k]=pool[Math.random()*pool.length|0];
+  s.used.add(k);
+  s.cur={q:q[1],o:shuf(q[2].map((t,j)=>({t,c:j===0}))),gone:[]};
+  s.lock=false;s.hUsed=false;s.eUsed=false;s.stop=false;s.pend=null;
+  $('cf').classList.remove('on');
+  render();
+}
+function render(){
+  const c=s.cur;
+  $('who').textContent='🎤 '+s.n;
+  $('qn').textContent='Pergunta '+(s.i+1)+' de 16';
+  const set=(id,v)=>{const e=$(id);if(e.dataset.v===v)return;const to=+v.replace(/\D/g,''),from=+(e.dataset.n||0);e.dataset.v=v;e.dataset.n=to;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);e.textContent=fmt(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(f)})(t0)};
+  set('iw',fmt(won()));set('in',fmt(P[s.i]));set('il',fmt(safe()));
+  const q=$('q');q.textContent=c.q;q.classList.remove('in');void q.offsetWidth;q.classList.add('in');
+  const o=$('opts');o.innerHTML='';
+  c.o.forEach((x,j)=>{
+    const b=document.createElement('button');b.className='opt';b.dataset.j=j;
+    b.innerHTML='<b>'+'ABCD'[j]+')</b>'+x.t+'<span class="bar"></span>';
+    b.onclick=()=>answer(j);o.appendChild(b);
+  });
+  btns();
+  upd();
+  const l=$('ladder');l.innerHTML='';
+  P.forEach((p,k)=>{
+    const li=document.createElement('li');
+    li.className=(CP.includes(k)?'cp ':'')+(k<s.i?'done ':'')+(k===s.i?'cur':'');
+    li.innerHTML='<span>'+(k+1)+'</span><span>'+(p>=1e6?'1 MILHÃO':fmt(p))+'</span>';
+    l.appendChild(li);
+  });
+  const cu=l.children[s.i];if(cu&&l.scrollWidth>l.clientWidth)l.scrollLeft=cu.offsetLeft-l.clientWidth/2+cu.offsetWidth/2;
+}
+function btns(){
+  const d=(id,ic,lb,n)=>{$(id).innerHTML='<span class="ic">'+ic+'</span><span class="lb">'+lb+'</span>'+(n==null?'':'<span class="ct">'+n+'</span>')};
+  d('bSkip','⏭️','Pular',s.sk);d('bHelp','🎓','Ajuda',s.hp);d('bElim','✂️','Eliminar 2',s.el);
+  d('bStop',s.stop?'⚠️':'✋',s.stop?'Confirmar?':'Parar',null);
+  $('bStop').classList.toggle('conf',!!s.stop);
+}
+function upd(){
+  $('bSkip').disabled=s.lock||s.sk<1;
+  $('bHelp').disabled=s.lock||s.hp<1||s.hUsed;
+  $('bElim').disabled=s.lock||s.el<1||s.eUsed;
+  $('bStop').disabled=s.lock;
+}
+function btn(j){return $('opts').children[j]}
+function answer(j){
+  if(s.lock||s.cur.gone.includes(j))return;
+  [...$('opts').children].forEach(x=>x.classList.remove('sel'));
+  s.pend=j;btn(j).classList.add('sel');
+  $('cfT').textContent='Você escolheu a alternativa '+'ABCD'[j]+': “'+s.cur.o[j].t+'”. Tem certeza?';
+  $('cf').classList.add('on');
+}
+function toast(t,c){const e=$('toast');e.textContent=t;e.className='on '+c;setTimeout(()=>e.className='',1700)}
+function prize(v){
+  const p=$('prize');p.innerHTML='<small>ACERTOU!</small><div class="pv">'+fmt(v)+'</div>';
+  for(let i=0;i<22;i++){const c=document.createElement('span');c.className='cn';c.textContent='🪙';c.style.left=Math.random()*88+'%';c.style.animationDelay=(Math.random()*1)+'s';c.style.animationDuration=(1+Math.random()*.9)+'s';c.style.fontSize=(1.2+Math.random()*1.2)+'rem';p.appendChild(c)}
+  p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1700);
+}
+function cancel(){
+  if(s.pend!=null&&btn(s.pend))btn(s.pend).classList.remove('sel');
+  s.pend=null;$('cf').classList.remove('on');
+}
+function go(j){
+  s.pend=null;$('cf').classList.remove('on');
+  s.lock=true;upd();
+  const c=s.cur,b=btn(j);b.classList.add('sel');
+  setTimeout(()=>{
+    b.classList.remove('sel');
+    const ci=c.o.findIndex(x=>x.c);
+    if(c.o[j].c){
+      b.classList.add('ok');toast('✔ Resposta certa! '+fmt(P[s.i]),'ok');prize(P[s.i]);if(CP.includes(s.i))confetti(40);
+      setTimeout(()=>{s.i++;if(s.i>=16)finish('win');else next()},1800);
+    }else{
+      b.classList.add('bad');btn(ci).classList.add('ok');toast('✖ Resposta errada','bad');
+      setTimeout(()=>finish('lose'),2200);
+    }
+  },1200);
+}
+$('bSkip').onclick=()=>{if(s.sk<1)return;s.sk--;next()};
+$('bElim').onclick=()=>{
+  if(s.el<1||s.eUsed)return;s.el--;s.eUsed=true;
+  const c=s.cur;
+  const wr=shuf(c.o.map((x,j)=>j).filter(j=>!c.o[j].c&&!c.gone.includes(j))).slice(0,2);
+  wr.forEach(j=>{c.gone.push(j);btn(j).classList.add('gone')});
+  if(wr.includes(s.pend))cancel();
+  btns();upd();
+};
+$('bHelp').onclick=()=>{
+  if(s.hp<1||s.hUsed)return;s.hp--;s.hUsed=true;
+  const c=s.cur,alive=c.o.map((x,j)=>j).filter(j=>!c.gone.includes(j));
+  const base=[.8,.62,.45][lvl(s.i)]+(Math.random()*.16-.08);
+  let rest=1-base;const pc={};
+  const wrong=alive.filter(j=>!c.o[j].c);
+  const w=wrong.map(()=>Math.random()+.2),sum=w.reduce((a,b)=>a+b,0)||1;
+  alive.forEach(j=>{pc[j]=c.o[j].c?base:0});
+  wrong.forEach((j,k)=>pc[j]=rest*w[k]/sum);
+  if(!wrong.length)pc[alive[0]]=1;
+  alive.forEach(j=>{
+    const b=btn(j),v=Math.round(pc[j]*100);
+    b.querySelector('.bar').style.width=v+'%';
+    const sp=document.createElement('span');sp.className='pc';sp.textContent=v+'%';b.appendChild(sp);
+  });
+  btns();upd();
+};
+$('bStop').onclick=()=>{
+  if(!s.stop){s.stop=true;btns();
+    setTimeout(()=>{if(s.stop&&!s.lock){s.stop=false;btns()}},3500);return}
+  finish('stop');
+};
+function finish(t){
+  let T,M,V;
+  if(t==='win'){T='🏆 MILIONÁRIO! 🏆';M='Parabéns, '+s.n+'! Você respondeu todas as perguntas e conquistou o prêmio máximo!';V=fmt(1e6);confetti(90)}
+  else if(t==='stop'){T='✋ Você parou!';M=s.n+', decisão sábia! Você sai do programa com:';V=fmt(won());if(won())confetti(35)}
+  else{T='😢 Resposta errada!';M=s.n+', não foi dessa vez. Você leva para casa:';V=fmt(safe())}
+  $('eT').textContent=T;$('eM').textContent=M;$('eV').textContent=V;show(2);
+}
+function confetti(n){
+  const cs=['#ffc83d','#1fb86a','#e5384f','#4da3ff','#fff'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='conf';
+    d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];
+    d.style.animationDuration=(2+Math.random()*2.5)+'s';d.style.animationDelay=Math.random()*1.2+'s';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
+  }
+}
+$('go').onclick=start;
+$('cfY').onclick=()=>{if(s.pend!=null)go(s.pend)};
+$('cfN').onclick=cancel;
+$('nome').onkeydown=e=>{if(e.key==='Enter')start()};
+$('again').onclick=()=>{show(0);$('nome').focus()};
+</script>
+</body>
+</html>
